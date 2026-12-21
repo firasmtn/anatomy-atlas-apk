@@ -46,22 +46,70 @@
     const isForce = Boolean(data.force);
     const modal = document.createElement("div");
     modal.id = "updateModal";
-    modal.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:99999;display:flex;align-items:center;justify-content:center;direction:rtl;";
-    const title = (isForce ? "تحديث جديد إجباري " : "تحديث جديد ") + "(v" + data.version + ")";
+    modal.style.cssText =
+      "position:fixed;inset:0;background:rgba(6,15,18,0.78);backdrop-filter:blur(6px);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl;";
+
+    const title = (isForce ? "تحديث إجباري " : "تحديث جديد ") + "(v" + data.version + ")";
     const msg = data.message || data.notes || "يتوفر إصدار أحدث من التطبيق.";
 
     modal.innerHTML = `
-      <div style="background:#132a23;border:1px solid #d4af37;border-radius:16px;padding:24px;max-width:340px;width:90%;text-align:center;color:#fff;font-family:inherit;">
-        <h3 style="color:#d4af37;margin-top:0;">${title}</h3>
-        <p style="font-size:14px;line-height:1.6;color:#e2e8f0;">${msg}</p>
-        <div id="dlBox" style="display:none;margin-top:14px;">
-          <div style="background:#0b1915;border-radius:999px;height:10px;overflow:hidden;border:1px solid rgba(212,175,55,0.4);">
-            <div id="dlBar" style="height:100%;width:0%;background:#d4af37;transition:width 0.15s;"></div>
+      <div style="
+        background:linear-gradient(165deg,#10262b 0%,#0b191d 100%);
+        border:1px solid rgba(212,175,55,0.45);
+        box-shadow:0 20px 50px rgba(0,0,0,0.55);
+        border-radius:20px;
+        padding:24px 20px;
+        max-width:350px;
+        width:100%;
+        text-align:center;
+        color:#f1f5f9;
+        font-family:inherit;
+      ">
+        <div style="
+          display:inline-flex;align-items:center;gap:6px;
+          background:rgba(212,175,55,0.14);
+          color:#f3d27a;
+          border:1px solid rgba(212,175,55,0.3);
+          padding:4px 12px;border-radius:999px;
+          font-size:12px;font-weight:600;margin-bottom:12px;
+        ">أطلس التشريح</div>
+
+        <h3 style="color:#f8fafc;margin:0 0 8px;font-size:19px;font-weight:700;">${title}</h3>
+        <p style="font-size:14px;line-height:1.65;color:#cbd5e1;margin:0;">${msg}</p>
+
+        <div id="dlBox" style="display:none;margin-top:16px;">
+          <div style="background:#071215;border-radius:999px;height:10px;overflow:hidden;border:1px solid rgba(212,175,55,0.28);">
+            <div id="dlBar" style="height:100%;width:0%;background:linear-gradient(90deg,#c59b27,#f3d27a);transition:width 0.15s;"></div>
           </div>
-          <div id="dlText" style="margin-top:8px;font-size:13px;color:#d4af37;">جاري التحميل: 0%</div>
+          <div id="dlText" style="margin-top:8px;font-size:12.5px;color:#f3d27a;">جاري التحميل: 0%</div>
         </div>
-        <button id="updateNowBtn" style="margin-top:16px;background:#d4af37;color:#0f172a;padding:10px 28px;border-radius:24px;border:none;font-weight:bold;cursor:pointer;">تحديث الآن</button>
-        ${isForce ? "" : `<button id="laterBtn" style="margin-top:10px;margin-right:8px;background:transparent;color:#cbd5e1;padding:8px 18px;border-radius:24px;border:1px solid #475569;cursor:pointer;">لاحقاً</button>`}
+
+        <div style="display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap;">
+          <button id="updateNowBtn" style="
+            flex:1;min-width:135px;
+            background:linear-gradient(135deg,#e2be55,#c39622);
+            color:#0b171a;
+            padding:11px 18px;
+            border-radius:14px;
+            border:none;
+            font-weight:700;
+            font-size:14px;
+            cursor:pointer;
+          ">تحديث الآن</button>
+          ${
+            isForce
+              ? ""
+              : `<button id="laterBtn" style="
+                  background:rgba(148,163,184,0.12);
+                  color:#cbd5e1;
+                  padding:11px 16px;
+                  border-radius:14px;
+                  border:1px solid rgba(148,163,184,0.25);
+                  font-size:14px;
+                  cursor:pointer;
+                ">لاحقاً</button>`
+          }
+        </div>
       </div>`;
 
     if (isForce) modal.addEventListener("click", e => e.stopPropagation());
