@@ -1,7 +1,7 @@
 {
   "version": "1.1.0",
   "date": "2026-12-21",
-  "notes": "إضافة قسم الزنقة (68 سؤالاً متكرراً + 25 رسمة حقيقية + زبدة الامتحان)، وضع إخفاء المسميات التفاعلي، حيلة حفظ عظام الرسغ، دمج الرسومات في قسم التشريح (58 رسمة)، وتوحيد الأيقونات وتصحيح جميع العدّادات.",
-  "url": "https://github.com/firasmtn/anatomy-atlas-apk/releases/latest/download/app-debug.apk",
+  "notes": "إضافة قسم الزنقة، وضع إخفاء المسميات، وتحديث الواجهة.",
+  "url": "https://github.com/firasmtn/anatomy-atlas-apk/releases/latest/download/app-release.apk",
   "force": false
 }
