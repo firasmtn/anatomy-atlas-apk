@@ -46,31 +46,25 @@ jobs:
 
           src = Path("update-check.js")
           idx = Path("www/index.html")
-          if idx.exists():
-              html_txt = idx.read_text(encoding="utf-8", errors="ignore")
-              code = src.read_text(encoding="utf-8") if src.exists() else ""
-
-              if code:
-                  code = re.sub(
-                      r'CURRENT_APP_VERSION\s*=\s*["\'][^"\']*["\']',
-                      f'CURRENT_APP_VERSION = "{ver}"',
-                      code,
-                  )
-                  tag = "\n<script>\n" + code + "\n</script>\n"
-                  if "CURRENT_APP_VERSION" not in html_txt:
-                      if "</body>" in html_txt:
-                          html_txt = html_txt.replace("</body>", tag + "</body>", 1)
-                      elif "</html>" in html_txt:
-                          html_txt = html_txt.replace("</html>", tag + "</html>", 1)
-                      else:
-                          html_txt += tag
-
-              html_txt = re.sub(
+          if src.exists() and idx.exists():
+              code = src.read_text(encoding="utf-8")
+              code = re.sub(
                   r'CURRENT_APP_VERSION\s*=\s*["\'][^"\']*["\']',
                   f'CURRENT_APP_VERSION = "{ver}"',
-                  html_txt,
+                  code,
               )
-              idx.write_text(html_txt, encoding="utf-8")
+              Path("www/update-check.js").write_text(code, encoding="utf-8")
+
+              html_txt = idx.read_text(encoding="utf-8", errors="ignore")
+              tag = '\n<script src="update-check.js" defer></script>\n'
+              if 'src="update-check.js"' not in html_txt:
+                  if "</body>" in html_txt:
+                      html_txt = html_txt.replace("</body>", tag + "</body>", 1)
+                  elif "</html>" in html_txt:
+                      html_txt = html_txt.replace("</html>", tag + "</html>", 1)
+                  else:
+                      html_txt += tag
+                  idx.write_text(html_txt, encoding="utf-8")
           EOF
 
       - name: Add Android platform & sync
