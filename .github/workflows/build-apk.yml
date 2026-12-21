@@ -34,12 +34,22 @@ jobs:
         run: |
           python3 - << 'EOF'
           from pathlib import Path
+          import json
+
+          ver = "1.0.0"
+          vpath = Path("version.json")
+          if vpath.exists():
+              try:
+                  ver = json.loads(vpath.read_text(encoding="utf-8")).get("version", ver)
+              except Exception:
+                  pass
 
           src = Path("update-check.js")
           idx = Path("www/index.html")
           if src.exists() and idx.exists():
+              code = src.read_text(encoding="utf-8")
               html_txt = idx.read_text(encoding="utf-8", errors="ignore")
-              tag = "\n<script>\n" + src.read_text(encoding="utf-8") + "\n</script>\n"
+              tag = "\n<script>\n" + code + "\n</script>\n"
               if "CURRENT_APP_VERSION" not in html_txt:
                   if "</body>" in html_txt:
                       html_txt = html_txt.replace("</body>", tag + "</body>", 1)
@@ -97,14 +107,62 @@ jobs:
               strings_path.write_text(txt, encoding="utf-8")
           EOF
 
-      - name: Build Debug APK
+      - name: Decode Keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
+          mkdir -p android/app
+          echo "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > android/app/release-key.jks
+
+      - name: Configure signing & build Release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          python3 - << 'EOF'
+          from pathlib import Path
+
+          gradle_path = Path("android/app/build.gradle")
+          txt = gradle_path.read_text(encoding="utf-8")
+
+          signing_block = """
+          signingConfigs {
+              release {
+                  storeFile file("release-key.jks")
+                  storePassword System.getenv("KEYSTORE_PASSWORD")
+                  keyAlias System.getenv("KEY_ALIAS")
+                  keyPassword System.getenv("KEY_PASSWORD")
+              }
+          }
+          """
+          if "signingConfigs" not in txt and "buildTypes {" in txt:
+              txt = txt.replace("buildTypes {", signing_block + "\n    buildTypes {", 1)
+
+          if "release {" in txt and "signingConfig signingConfigs.release" not in txt:
+              txt = txt.replace(
+                  "release {",
+                  "release {\n                signingConfig signingConfigs.release",
+                  1,
+              )
+
+          gradle_path.write_text(txt, encoding="utf-8")
+          EOF
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
 
-      - name: Upload APK artifact
+      - name: Upload Release APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: bme-anatomy-atlas-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: bme-anatomy-atlas-release-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.1.0
+          name: "أطلس التشريح والفيزيولوجيا v1.1.0"
+          files: android/app/build/outputs/apk/release/app-release.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
