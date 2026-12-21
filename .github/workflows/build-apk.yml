@@ -34,22 +34,43 @@ jobs:
         run: |
           python3 - << 'EOF'
           from pathlib import Path
-          import json
+          import json, re
+
+          ver = "1.0.0"
+          vpath = Path("version.json")
+          if vpath.exists():
+              try:
+                  ver = str(json.loads(vpath.read_text(encoding="utf-8")).get("version", ver))
+              except Exception:
+                  pass
 
           src = Path("update-check.js")
           idx = Path("www/index.html")
-          if src.exists() and idx.exists():
-              code = src.read_text(encoding="utf-8")
+          if idx.exists():
               html_txt = idx.read_text(encoding="utf-8", errors="ignore")
-              tag = "\n<script>\n" + code + "\n</script>\n"
-              if "CURRENT_APP_VERSION" not in html_txt:
-                  if "</body>" in html_txt:
-                      html_txt = html_txt.replace("</body>", tag + "</body>", 1)
-                  elif "</html>" in html_txt:
-                      html_txt = html_txt.replace("</html>", tag + "</html>", 1)
-                  else:
-                      html_txt += tag
-                  idx.write_text(html_txt, encoding="utf-8")
+              code = src.read_text(encoding="utf-8") if src.exists() else ""
+
+              if code:
+                  code = re.sub(
+                      r'CURRENT_APP_VERSION\s*=\s*["\'][^"\']*["\']',
+                      f'CURRENT_APP_VERSION = "{ver}"',
+                      code,
+                  )
+                  tag = "\n<script>\n" + code + "\n</script>\n"
+                  if "CURRENT_APP_VERSION" not in html_txt:
+                      if "</body>" in html_txt:
+                          html_txt = html_txt.replace("</body>", tag + "</body>", 1)
+                      elif "</html>" in html_txt:
+                          html_txt = html_txt.replace("</html>", tag + "</html>", 1)
+                      else:
+                          html_txt += tag
+
+              html_txt = re.sub(
+                  r'CURRENT_APP_VERSION\s*=\s*["\'][^"\']*["\']',
+                  f'CURRENT_APP_VERSION = "{ver}"',
+                  html_txt,
+              )
+              idx.write_text(html_txt, encoding="utf-8")
           EOF
 
       - name: Add Android platform & sync
