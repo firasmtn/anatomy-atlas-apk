@@ -1,10 +1,5 @@
 {
   "appId": "com.firasmn.anatomyatlas",
   "appName": "أطلس التشريح والفيزيولوجيا",
-  "webDir": "www",
-  "server": {
-    "url": "https://firasmn.github.io/",
-    "cleartext": false
-  }
+  "webDir": "www"
 }
-
