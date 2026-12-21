@@ -1,0 +1,9 @@
+{
+  "appId": "com.firasmn.anatomyatlas",
+  "appName": "BME Anatomy Atlas",
+  "webDir": "www",
+  "server": {
+    "url": "https://firasmn.github.io/",
+    "cleartext": false
+  }
+}
