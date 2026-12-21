@@ -37,22 +37,45 @@ jobs:
 
       - name: Generate Android icons & set Arabic app name
         run: |
-          mkdir -p assets
-          if [ -f icon-512.png ]; then
-            cp icon-512.png assets/icon-512.png
-          elif [ -f icon-192.png ]; then
-            cp icon-192.png assets/icon-512.png
-          fi
-          npx --yes @capacitor/assets@latest generate --android --iconBackgroundColor '#0f172a' --iconBackgroundColorDark '#0f172a' || true
-          python3 -c '
-          import re
+          python3 - << 'EOF'
+          import re, shutil
           from pathlib import Path
-          p = Path("android/app/src/main/res/values/strings.xml")
-          txt = p.read_text(encoding="utf-8")
-          txt = re.sub(r"<string name=\"app_name\">.*?</string>", "<string name=\"app_name\">أطلس التشريح والفيزيولوجيا</string>", txt)
-          txt = re.sub(r"<string name=\"title_activity_main\">.*?</string>", "<string name=\"title_activity_main\">أطلس التشريح والفيزيولوجيا</string>", txt)
-          p.write_text(txt, encoding="utf-8")
-          '
+
+          src = next(
+              (f for f in ["icon-512.png", "icon-192.png", "apple-touch-icon.png"] if Path(f).exists()),
+              None
+          )
+          res_dir = Path("android/app/src/main/res")
+
+          if src and res_dir.exists():
+              for mip in res_dir.glob("mipmap-*"):
+                  if mip.name == "mipmap-anydpi-v26":
+                      continue
+                  for name in ["ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"]:
+                      target = mip / name
+                      if target.exists():
+                          shutil.copyfile(src, target)
+
+              anydpi = res_dir / "mipmap-anydpi-v26"
+              if anydpi.exists():
+                  for xml in anydpi.glob("*.xml"):
+                      xml.unlink()
+
+          strings_path = res_dir / "values" / "strings.xml"
+          if strings_path.exists():
+              txt = strings_path.read_text(encoding="utf-8")
+              txt = re.sub(
+                  r'<string name="app_name">.*?</string>',
+                  '<string name="app_name">أطلس التشريح والفيزيولوجيا</string>',
+                  txt,
+              )
+              txt = re.sub(
+                  r'<string name="title_activity_main">.*?</string>',
+                  '<string name="title_activity_main">أطلس التشريح والفيزيولوجيا</string>',
+                  txt,
+              )
+              strings_path.write_text(txt, encoding="utf-8")
+          EOF
 
       - name: Build Debug APK
         run: |
