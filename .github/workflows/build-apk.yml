@@ -30,6 +30,26 @@ jobs:
           mkdir -p www
           cp -r index.html manifest.json sw.js version.json icon-192.png icon-512.png apple-touch-icon.png www/ 2>/dev/null || true
 
+      - name: Inject update-check script into www/index.html
+        run: |
+          python3 - << 'EOF'
+          from pathlib import Path
+
+          src = Path("update-check.js")
+          idx = Path("www/index.html")
+          if src.exists() and idx.exists():
+              html_txt = idx.read_text(encoding="utf-8", errors="ignore")
+              tag = "\n<script>\n" + src.read_text(encoding="utf-8") + "\n</script>\n"
+              if "CURRENT_APP_VERSION" not in html_txt:
+                  if "</body>" in html_txt:
+                      html_txt = html_txt.replace("</body>", tag + "</body>", 1)
+                  elif "</html>" in html_txt:
+                      html_txt = html_txt.replace("</html>", tag + "</html>", 1)
+                  else:
+                      html_txt += tag
+                  idx.write_text(html_txt, encoding="utf-8")
+          EOF
+
       - name: Add Android platform & sync
         run: |
           npx cap add android
