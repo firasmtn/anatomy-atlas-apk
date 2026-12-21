@@ -1,9 +1,10 @@
 {
   "appId": "com.firasmn.anatomyatlas",
-  "appName": "BME Anatomy Atlas",
+  "appName": "أطلس التشريح والفيزيولوجيا",
   "webDir": "www",
   "server": {
     "url": "https://firasmn.github.io/",
     "cleartext": false
   }
 }
+
