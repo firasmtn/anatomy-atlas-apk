@@ -35,6 +35,25 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Generate Android icons & set Arabic app name
+        run: |
+          mkdir -p assets
+          if [ -f icon-512.png ]; then
+            cp icon-512.png assets/icon-512.png
+          elif [ -f icon-192.png ]; then
+            cp icon-192.png assets/icon-512.png
+          fi
+          npx --yes @capacitor/assets@latest generate --android --iconBackgroundColor '#0f172a' --iconBackgroundColorDark '#0f172a' || true
+          python3 -c '
+          import re
+          from pathlib import Path
+          p = Path("android/app/src/main/res/values/strings.xml")
+          txt = p.read_text(encoding="utf-8")
+          txt = re.sub(r"<string name=\"app_name\">.*?</string>", "<string name=\"app_name\">أطلس التشريح والفيزيولوجيا</string>", txt)
+          txt = re.sub(r"<string name=\"title_activity_main\">.*?</string>", "<string name=\"title_activity_main\">أطلس التشريح والفيزيولوجيا</string>", txt)
+          p.write_text(txt, encoding="utf-8")
+          '
+
       - name: Build Debug APK
         run: |
           cd android
@@ -46,4 +65,3 @@ jobs:
         with:
           name: bme-anatomy-atlas-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
-          
