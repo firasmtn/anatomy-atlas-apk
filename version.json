@@ -1,7 +1,7 @@
 {
-  "version": "1.1.0",
-  "date": "2026-12-21",
-  "notes": "إضافة قسم الزنقة، وضع إخفاء المسميات، وتحديث الواجهة.",
+  "version": "1.1.1",
+  "date": "2026-12-23",
+  "notes": "إضافة قسم عملي الفيزيولوجيا مع أسئلة وبطاقات للاختبار + تصحيح بعض الأخطاء",
   "url": "https://github.com/firasmtn/anatomy-atlas-apk/releases/latest/download/app-release.apk",
   "force": false
 }
