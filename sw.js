@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bme-atlas-cache-v2';
+const CACHE_NAME = 'bme-atlas-cache-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -29,7 +29,7 @@ self.addEventListener('activate', (event) => {
 });
 
 function putInCache(req, res) {
-  // opaque = مكتبات CDN المحمّلة عبر <script>، نخزّنها أيضاً ليعمل التطبيق دون إنترنت
+  // يخزنها أيضاً ليعمل التطبيق دون إنترنت <script> المحملة عبر CDN مكتبات + opaque
   if (res && (res.ok || res.type === 'opaque')) {
     const copy = res.clone();
     caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
@@ -40,7 +40,7 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
-  // version.json: دائماً من الشبكة ليعمل إشعار التحديث (دون إنترنت: لا تحديث)
+  // دائماً من الشبكة ليصل إشعار التحديث (دون إنترنت: لا تحديث) :version.json
   if (req.url.includes('version.json')) {
     event.respondWith(
       fetch(req, { cache: 'no-store' }).catch(
@@ -50,7 +50,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // فتح التطبيق: الشبكة أولاً (لأخذ آخر نسخة) ثم النسخة المخزّنة عند انقطاع الإنترنت
+  // فتح التطبيق: الشبكة أولاً لأخذ آخر نسخة؛ ثم النسخة المخزنة عند انقطاع الإنترنت
   if (req.mode === 'navigate') {
     event.respondWith(
       new Promise((resolve) => {
@@ -72,7 +72,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // باقي الملفات والمكتبات: من التخزين أولاً (أوفلاين) مع تحديث صامت بالخلفية
+  // باقي الملفات والمكتبات: من المخزن أولاً (أوفلاين) مع تحديث صامت بالخلفية
   event.respondWith(
     caches.match(req).then((cached) => {
       const network = fetch(req).then((res) => { putInCache(req, res); return res; }).catch(() => null);
