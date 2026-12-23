@@ -159,8 +159,8 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.0
-          name: "أطلس التشريح والفيزيولوجيا v1.1.0"
+          tag_name: v1.2.0
+          name: "أطلس التشريح والفيزيولوجيا v1.2.0"
           files: android/app/build/outputs/apk/release/app-release.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
