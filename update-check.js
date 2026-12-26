@@ -1,5 +1,5 @@
 (function () {
-  const CURRENT_APP_VERSION = "1.2.0";
+  const CURRENT_APP_VERSION = "1.3.0";
   const VERSION_JSON_URL = "https://raw.githubusercontent.com/firasmtn/anatomy-atlas-apk/main/version.json";
 
   function parseVer(v) {
@@ -98,78 +98,6 @@
           ">تحديث الآن</button>
           ${
             isForce
-              ? ""
-              : `<button id="laterBtn" style="
-                  background:rgba(148,163,184,0.12);
-                  color:#cbd5e1;
-                  padding:11px 16px;
-                  border-radius:14px;
-                  border:1px solid rgba(148,163,184,0.25);
-                  font-size:14px;
-                  cursor:pointer;
-                ">لاحقاً</button>`
-          }
-        </div>
-      </div>`;
-
-    if (isForce) modal.addEventListener("click", e => e.stopPropagation());
-    document.body.appendChild(modal);
-
-    const laterBtn = document.getElementById("laterBtn");
-    if (laterBtn) laterBtn.onclick = () => modal.remove();
-
-    const btn = document.getElementById("updateNowBtn");
-    const dlBox = document.getElementById("dlBox");
-    const dlBar = document.getElementById("dlBar");
-    const dlText = document.getElementById("dlText");
-
-    btn.onclick = async () => {
-      btn.disabled = true;
-      btn.textContent = "جاري التحميل...";
-      dlBox.style.display = "block";
-      try {
-        const blob = await downloadWithProgress(data.url, pct => {
-          dlBar.style.width = pct + "%";
-          dlText.textContent = "جاري التحميل: " + pct + "%";
-        });
-        const blobUrl = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = blobUrl;
-        a.download = "anatomy-atlas-update.apk";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        dlText.textContent = "اكتمل التحميل — افتح الملف من التنزيلات للتثبيت.";
-        btn.disabled = false;
-        btn.textContent = "إعادة فتح الملف";
-        btn.onclick = () => window.open(blobUrl, "_blank");
-      } catch (err) {
-        dlBox.style.display = "none";
-        btn.disabled = false;
-        btn.textContent = "تحديث الآن";
-        window.open(data.url, "_blank", "noopener");
-      }
-    };
-  }
-
-  async function checkForAppUpdate() {
-    try {
-      const res = await fetch(VERSION_JSON_URL + "?t=" + Date.now(), { cache: "no-store" });
-      if (!res.ok) return;
-      const data = await res.json();
-      if (data.version && isNewerVersion(data.version, CURRENT_APP_VERSION) && data.url) {
-        showModal(data);
-      }
-    } catch (e) {}
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", checkForAppUpdate);
-  } else {
-    checkForAppUpdate();
-  }
-})();
-orce
               ? ""
               : `<button id="laterBtn" style="
                   background:rgba(148,163,184,0.12);
