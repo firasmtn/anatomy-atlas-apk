@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bme-atlas-cache-v4';
+const CACHE_NAME = 'bme-atlas-cache-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
